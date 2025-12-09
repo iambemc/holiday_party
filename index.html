@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Lampton Elementary School – Holiday Staff Treat Day</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<!-- Tailwind CDN -->
+<script src="https://cdn.tailwindcss.com"></script>
+
+<style>
+  body {
+    background: linear-gradient(to bottom, #0b3a6f, #cfe9ff, #f7fbff);
+  }
+</style>
+</head>
+
+<body class="min-h-screen text-slate-800 relative">
+
+<!-- Snow Texture Overlay -->
+<div class="pointer-events-none fixed inset-0 overflow-hidden">
+  <div class="absolute w-full h-full animate-pulse opacity-20 
+       bg-[radial-gradient(circle,_rgba(255,255,255,0.7)_1.5px,_transparent_1.5px)] 
+       bg-[length:38px_38px]">
+  </div>
+</div>
+
+<!-- Header -->
+<header class="text-center py-12 text-white relative">
+  <div class="mb-4">
+    <h2 class="text-2xl font-bold text-yellow-300 drop-shadow-lg">Lampton Elementary School</h2>
+  </div>
+  <h1 class="text-4xl font-bold tracking-wide drop-shadow">
+    ❄ Holiday Staff Treat Day ❄
+  </h1>
+  <p class="mt-3 text-blue-100 text-lg">
+    Help us celebrate our amazing Lampton teachers & staff this holiday season!
+  </p>
+</header>
+
+<!-- Main Container -->
+<main class="max-w-5xl mx-auto grid md:grid-cols-2 gap-6 px-4">
+
+<!-- Public Form -->
+<section class="bg-white/90 backdrop-blur rounded-2xl p-6 shadow-xl border border-blue-100">
+  <h2 class="text-xl font-semibold mb-4 text-blue-900">🎁 Lampton Elementary Sign Up</h2>
+  <p class="text-sm text-slate-600 mb-3">Thank you for supporting our Lampton staff!</p>
+
+  <input id="parentName" class="w-full p-3 mb-3 border rounded-lg" placeholder="Your Name (Lampton Family)">
+  <input id="item" class="w-full p-3 mb-3 border rounded-lg" placeholder="Treat / Item Description">
+
+  <button onclick="addItem()" 
+    class="w-full bg-blue-800 hover:bg-blue-900 text-white py-2.5 rounded-full font-semibold shadow">
+    Add to Lampton Treat List
+  </button>
+</section>
+
+<!-- Public List -->
+<section class="bg-white/90 backdrop-blur rounded-2xl p-6 shadow-xl border border-blue-100">
+  <div class="flex justify-between items-center mb-4">
+    <h2 class="text-xl font-semibold text-blue-900">📋 Lampton Treat List</h2>
+    <button onclick="downloadCSV()" 
+      class="text-sm bg-blue-600 hover:bg-blue-700 text-white px-4 py-1.5 rounded-full shadow">
+      Download CSV
+    </button>
+  </div>
+  <p class="text-sm text-slate-600 mb-3 italic">Showing contributions for Lampton Elementary School staff</p>
+
+  <ul id="list" class="space-y-2"></ul>
+</section>
+
+</main>
+
+<!-- Admin Section -->
+<section class="max-w-xl mx-auto mt-10 px-4">
+  <details class="bg-white/90 backdrop-blur rounded-xl p-5 shadow-xl border border-blue-100">
+    <summary class="cursor-pointer font-semibold text-blue-900">
+      🔒 Lampton Admin Access
+    </summary>
+    <p class="text-sm text-slate-600 mt-1">For Lampton PTA/Staff use only</p>
+
+    <div class="mt-4">
+      <input id="adminPass" type="password" 
+             class="w-full p-3 border rounded-lg mb-3" 
+             placeholder="Lampton Admin Password">
+
+      <button onclick="adminLogin()" 
+        class="w-full bg-slate-800 text-white py-2.5 rounded-full font-semibold">
+        Unlock Lampton Admin Tools
+      </button>
+
+      <div id="adminPanel" class="hidden mt-4 space-y-2">
+        <button onclick="clearList()" 
+          class="w-full bg-red-600 hover:bg-red-700 text-white py-2 rounded-full font-semibold">
+          Clear Lampton Treat List
+        </button>
+      </div>
+    </div>
+  </details>
+</section>
+
+<!-- Footer: Lampton & Scanista Branding -->
+<footer class="text-center text-blue-900 mt-16 pb-8 text-sm">
+  <div class="mb-4">
+    <p class="text-lg font-semibold text-blue-800">Lampton Elementary School</p>
+    <p class="text-blue-700">Holiday Staff Appreciation 2025</p>
+  </div>
+  <p class="text-blue-800">
+    Designed with ❄ by 
+    <strong class="text-blue-900">Scanista</strong> for Lampton Elementary |
+    <a href="mailto:brittany@scanistaqr.com" class="underline text-blue-800">
+      brittany@scanistaqr.com
+    </a>
+  </p>
+</footer>
+
+<script>
+const ADMIN_PASSWORD = "holidayadmin"; // CHANGE THIS FOR SECURITY
+
+let data = JSON.parse(localStorage.getItem("treats")) || [];
+
+function save() {
+  localStorage.setItem("treats", JSON.stringify(data));
+}
+
+function render() {
+  const ul = document.getElementById("list");
+  ul.innerHTML = "";
+
+  data.forEach((d, i) => {
+    const li = document.createElement("li");
+    li.className = 
+      "flex justify-between items-center bg-blue-50 border border-blue-100 p-2 rounded-lg";
+
+    li.innerHTML = `
+      <span><strong>${d.name}</strong>: ${d.item}</span>
+      <button onclick="removeItem(${i})" 
+        class="text-red-600 adminOnly hidden font-bold text-lg leading-none">✖</button>
+    `;
+
+    ul.appendChild(li);
+  });
+}
+
+function addItem() {
+  const name = document.getElementById("parentName").value.trim();
+  const item = document.getElementById("item").value.trim();
+  if (!name || !item) return alert("Please fill out both fields for Lampton staff.");
+
+  data.push({ name, item });
+  save();
+  render();
+
+  document.getElementById("parentName").value = "";
+  document.getElementById("item").value = "";
+}
+
+function removeItem(i) {
+  data.splice(i, 1);
+  save();
+  render();
+}
+
+function adminLogin() {
+  if (document.getElementById("adminPass").value === ADMIN_PASSWORD) {
+    document.getElementById("adminPanel").classList.remove("hidden");
+    document.querySelectorAll(".adminOnly").forEach(e => e.classList.remove("hidden"));
+    alert("Lampton Admin access granted.");
+  } else {
+    alert("Incorrect Lampton admin password.");
+  }
+}
+
+function clearList() {
+  if (confirm("Are you sure you want to clear the entire Lampton treat list?")) {
+    data = [];
+    save();
+    render();
+  }
+}
+
+function downloadCSV() {
+  let csv = "Name,Item\n";
+  data.forEach(d => csv += `"${d.name}","${d.item}"\n`);
+
+  const blob = new Blob([csv], { type: "text/csv" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+
+  a.href = url;
+  a.download = "lampton_elementary_treat_list.csv";
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+// Initial render
+render();
+</script>
+</body>
+</html>
